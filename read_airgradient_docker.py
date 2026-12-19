@@ -8,6 +8,15 @@ import os
 
 url = "http://192.168.0.140/measures/current"
 
+required_fields = [
+    "atmp",
+    "rco2",
+    "pm02",
+    "rhum",
+    "tvocIndex",
+    "noxIndex"
+]
+
 def calculate_dew_point(temperature_c, humidity_pct):
     a = 17.62
     b = 243.12
@@ -26,6 +35,18 @@ while True:
         response = requests.get(url, timeout=10)
         response.raise_for_status()
         data = response.json()
+
+        missing_fields = []
+
+        for field in required_fields:
+            if field not in data:
+                missing_fields.append(field)
+
+        if missing_fields:
+            print(f"Missing required fields: {missing_fields}")
+            print(f"Invalid API response: {data}")
+            time.sleep(120)
+            continue
 
         #print (data)
 
